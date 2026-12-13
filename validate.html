@@ -1,137 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EBVR Validasi</title>
-<style>
-body{font:15px sans-serif;margin:12px;background:#fff;color:#111}
-input,select,button{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px;font-size:15px}
-canvas{width:100%;border:1px solid #999}
-pre{white-space:pre-wrap;background:#eee;padding:8px}
-#box{width:1px;height:1px;overflow:hidden;opacity:0}
-iframe{width:720px;height:1280px;border:0}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EBVR Validation</title>
 </head>
 <body>
-<h3>Validasi EBVR (t = 0,5)</h3>
-1. Foto referensi (tidak diunggah ke repo)<input type="file" id="file" accept="image/*">
-2. <button id="edge">Bandingkan garis tepi</button>
-<canvas id="diff" width="360" height="640"></canvas>
-<p>Merah: hanya di foto. Hijau: hanya di render. Hitam: cocok.</p>
-<pre id="nums"></pre>
-3. Gemini API key (tidak disimpan)<input type="password" id="key" autocomplete="off">
-<button id="load">Muat daftar model</button>
-<select id="model"></select>
-<button id="ai">Periksa dengan AI Vision</button>
-<pre id="out"></pre>
-<div id="box"><iframe id="scene" src="./index.html?t=0.5"></iframe></div>
-<script type="module">
-const $ = id => document.getElementById(id);
-const API = 'https://generativelanguage.googleapis.com/v1beta/';
-const evidence = await (await fetch('./evidence/evidence.json', { cache: 'no-store' })).json();
-let ref = null, edgeReport = null;
-
-function canvas(src, w, h) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  c.getContext('2d').drawImage(src, 0, 0, w, h);
-  return c;
-}
-function render() {
-  const c = $('scene').contentDocument.querySelector('canvas');
-  if (!c) throw new Error('Adegan belum siap, coba lagi');
-  return canvas(c, 720, 1280);
-}
-$('file').onchange = async e => {
-  const img = await createImageBitmap(e.target.files[0]);
-  if (Math.abs(img.width / img.height - 9 / 16) > 0.01) return alert('Foto harus 9:16');
-  ref = canvas(img, 720, 1280);
-  edgeReport = null;
-};
-
-function edges(src) {
-  const W = 360, H = 640, d = canvas(src, W, H).getContext('2d').getImageData(0, 0, W, H).data;
-  const g = new Float32Array(W * H), out = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) g[i] = .3 * d[i*4] + .59 * d[i*4+1] + .11 * d[i*4+2];
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    const p = (dx, dy) => g[(y + dy) * W + x + dx];
-    const gx = p(1,-1) + 2*p(1,0) + p(1,1) - p(-1,-1) - 2*p(-1,0) - p(-1,1);
-    const gy = p(-1,1) + 2*p(0,1) + p(1,1) - p(-1,-1) - 2*p(0,-1) - p(1,-1);
-    out[y * W + x] = Math.hypot(gx, gy) > 80 ? 1 : 0;
-  }
-  return out;
-}
-const near = (m, x, y) => {
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (m[(y + j) * 360 + x + i]) return true;
-  return false;
-};
-function score(a, b, box) {
-  let n = 0, hit = 0;
-  const [x1, y1, x2, y2] = box.map(v => Math.floor(v / 2));
-  for (let y = Math.max(y1, 2); y < Math.min(y2, 638); y++)
-    for (let x = Math.max(x1, 2); x < Math.min(x2, 358); x++)
-      if (a[y * 360 + x]) { n++; if (near(b, x, y)) hit++; }
-  return n ? Math.round(hit / n * 100) : null;
-}
-$('edge').onclick = () => {
-  try {
-    if (!ref) throw new Error('Pilih foto dulu');
-    const a = edges(ref), b = edges(render());
-    const ctx = $('diff').getContext('2d'), img = ctx.createImageData(360, 640);
-    for (let y = 0; y < 640; y++) for (let x = 0; x < 360; x++) {
-      const i = y * 360 + x;
-      let c = [255, 255, 255];
-      if (a[i]) c = near(b, x, y) ? [0,0,0] : [220,0,0];
-      else if (b[i]) c = near(a, x, y) ? [0,0,0] : [0,150,0];
-      img.data.set([...c, 255], i * 4);
-    }
-    ctx.putImageData(img, 0, 0);
-    edgeReport = evidence.objects.map(o => ({ name: o.name, fotoTertangkap: score(a, b, o.bbox), renderBerdasar: score(b, a, o.bbox) }));
-    $('nums').textContent = 'objek: % tepi foto tertangkap / % tepi render berdasar\n' +
-      edgeReport.map(r => `${r.name}: ${r.fotoTertangkap ?? '-'} / ${r.renderBerdasar ?? '-'}`).join('\n');
-  } catch (err) { $('nums').textContent = err.message; }
-};
-
-async function api(path, body) {
-  const res = await fetch(API + path, {
-    method: body ? 'POST' : 'GET',
-    headers: { 'x-goog-api-key': $('key').value.trim(), 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body)
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.error?.message || res.status);
-  return json;
-}
-$('load').onclick = async () => {
-  try {
-    const list = await api('models?pageSize=200');
-    const names = list.models
-      .filter(m => m.supportedGenerationMethods?.includes('generateContent') && m.name.includes('flash'))
-      .map(m => m.name).reverse();
-    $('model').replaceChildren(...names.map(n => new Option(n.replace('models/', ''), n)));
-    $('out').textContent = 'Pilih model Flash (bukan image/tts/live).';
-  } catch (err) { $('out').textContent = err.message; }
-};
-const pic = c => ({ inlineData: { mimeType: 'image/jpeg', data: c.toDataURL('image/jpeg', .85).split(',')[1] } });
-$('ai').onclick = async () => {
-  try {
-    if (!ref || !$('model').value) throw new Error('Pilih foto dan model dulu');
-    $('out').textContent = 'Memeriksa...';
-    const prompt = `Gambar 1 = foto referensi. Gambar 2 = render siluet abu-abu. Keduanya 720x1280.
-Warna dan tekstur diabaikan. Nilai bentuk, posisi, ukuran, dan objek hilang atau tambahan.
-Daftar objek: ${JSON.stringify(evidence.objects)}
-Status per objek: PASS, FAIL, atau UNVERIFIED (jika bukti tidak cukup). Jangan menebak.
-Balas JSON saja: {"objects":[{"name":"","status":"","dx":0,"dy":0,"catatan":""}],"tambahan":[],"hilang":[]}
-dx dan dy = perkiraan selisih piksel render terhadap foto.`;
-    const res = await api($('model').value + ':generateContent', {
-      contents: [{ parts: [{ text: prompt }, { text: 'Gambar 1:' }, pic(ref), { text: 'Gambar 2:' }, pic(render())] }],
-      generationConfig: { responseMimeType: 'application/json' }
-    });
-    const ai = JSON.parse(res.candidates[0].content.parts.map(p => p.text || '').join(''));
-    $('out').textContent = JSON.stringify({ model: $('model').value, ai, edge: edgeReport }, null, 2);
-  } catch (err) { $('out').textContent = 'Gagal: ' + err.message; }
-};
-</script>
+  <main>
+    <h1>EBVR Validation</h1>
+    <p id="validation-status">
+      Validator belum diimplementasikan.
+    </p>
+  </main>
+  <script type="module" src="/src/validation/validate.js"></script>
 </body>
 </html>
