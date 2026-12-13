@@ -5,7 +5,7 @@ mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 for (const t of [0, 0.5, 1]) {
