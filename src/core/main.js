@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 const DURATION = 30;
+const q = new URLSearchParams(location.search).get('t');
+const FIXED = q === null ? null : Math.min(Math.max(Number(q) || 0, 0), 1);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -30,7 +32,7 @@ addEventListener('resize', resize);
 resize();
 
 renderer.setAnimationLoop((ms) => {
-  const t = Math.min(ms / 1000 / DURATION, 1);
+  const t = FIXED ?? Math.min(ms / 1000 / DURATION, 1);
   camera.position.set(t * 20, 0, 12);
   renderer.render(scene, camera);
 });
