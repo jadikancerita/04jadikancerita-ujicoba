@@ -4,7 +4,7 @@ const DURATION = 30, W = 720, H = 1280, D = 2000;
 const q = new URLSearchParams(location.search).get('t');
 const FIXED = q === null ? null : Math.min(Math.max(Number(q) || 0, 0), 1);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 document.body.appendChild(renderer.domElement);
 renderer.domElement.style.margin = '0 auto';
 const scene = new THREE.Scene();
