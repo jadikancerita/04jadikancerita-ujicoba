@@ -7,6 +7,25 @@
   <title>EBVR Cinematic Prototype</title>
 </head>
 <body>
+  <pre id="diag" style="position:fixed;left:0;right:0;bottom:0;z-index:99;margin:0;padding:8px;background:#fff;color:#000;font:12px monospace;white-space:pre-wrap;max-height:40vh;overflow:auto">DIAG: menunggu...</pre>
+  <script>
+    (function () {
+      var log = [];
+      function tulis(t) { log.push(t); document.getElementById('diag').textContent = 'DIAG\n' + log.join('\n'); }
+      addEventListener('error', function (e) {
+        tulis('ERROR: ' + (e.message || 'gagal muat ' + (e.target.src || e.target.href)));
+      }, true);
+      addEventListener('unhandledrejection', function (e) { tulis('REJECT: ' + e.reason); });
+      addEventListener('load', function () {
+        setTimeout(function () {
+          var c = document.querySelector('#scene-container canvas');
+          tulis('canvas: ' + (c ? c.clientWidth + 'x' + c.clientHeight : 'TIDAK ADA'));
+          tulis('validasi: ' + (document.querySelector('#lapor') ? 'tampil' : 'tidak tampil'));
+          tulis('webgl2: ' + (document.createElement('canvas').getContext('webgl2') ? 'ya' : 'TIDAK'));
+        }, 3000);
+      });
+    })();
+  </script>
   <main id="app">
     <div id="scene-container"></div>
   </main>
