@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pasangKarakter } from '../character/bocah.js';
 import { buatLapisan } from '../reconstruction/lapisan.js';
 
 const LEBAR = 270;
@@ -36,6 +37,8 @@ export function createScene(container) {
   }
 
   const siap = buatLapisan(scene).then(() => renderer.render(scene, camera));
+
+  const bocah = pasangKarakter(scene, camera, renderer);
 
   return { scene, camera, renderer, dispose, siap };
 }
