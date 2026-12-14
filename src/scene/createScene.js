@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buatLatar } from '../reconstruction/storeBackground.js';
 
 const LEBAR = 270;
 const TINGGI = 480;
@@ -25,6 +26,7 @@ export function createScene(container) {
     renderer.render(scene, camera);
   }
 
+  buatLatar(scene);
   window.addEventListener('resize', resize);
   resize();
 
