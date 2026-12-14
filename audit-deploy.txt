@@ -1,0 +1,110 @@
+== CONFIG ==
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: process.env.GITHUB_ACTIONS
+    ? '/04jadikancerita-ujicoba/'
+    : '/',
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        validate: 'validate.html'
+      }
+    }
+  }
+});
+== DEPLOY ==
+name: Deploy EBVR
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+== RUN ==
+completed	success	feat: validasi AI Vision	Deploy EBVR	main	push	49193451269	27s	2026-12-14T01:42:15Z
+completed	success	pages build and deployment	pages-build-deployment	main	dynamic	49193449725	35s	2026-12-14T01:42:15Z
+completed	success	feat: latar draf 1 dari 2.jpg	Deploy EBVR	main	push	49193090052	38s	2026-12-14T01:38:56Z
+== PAGES ==
+legacy
+https://jadikancerita.github.io/04jadikancerita-ujicoba/
+{"branch":"main","path":"/"}
+== HTML LIVE ==
+HTTP/2 200 
+server: GitHub.com
+content-type: text/html; charset=utf-8
+last-modified: Mon, 14 Dec 2026 01:42:45 GMT
+access-control-allow-origin: *
+strict-transport-security: max-age=31556952
+etag: "6b1f4995-177"
+expires: Mon, 14 Dec 2026 01:54:14 GMT
+cache-control: max-age=600
+x-proxy-cache: MISS
+x-github-request-id: 232E:78251:6304DD3:63D5262:6B1F49ED
+x-github-edge-region: fra
+accept-ranges: bytes
+age: 0
+date: Mon, 14 Dec 2026 01:44:14 GMT
+via: 1.1 varnish
+x-served-by: cache-sin-wsap440072-SIN
+x-cache: MISS
+x-cache-hits: 0
+x-timer: S1797212654.955915,VS0,VE278
+vary: Accept-Encoding
+x-fastly-request-id: 1ee217916a3fec00e416fd5b908bc710a16a3eda
+content-length: 375
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101018">

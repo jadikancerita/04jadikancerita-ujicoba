@@ -1,0 +1,85 @@
+=== AUDIT TAHAP 0 — 04jadikancerita-ujicoba ===
+Timestamp : 2026-12-14 00:54:06 WIB
+Branch    : main (fdf18ad)
+Origin    : https://github.com/jadikancerita/04jadikancerita-ujicoba.git
+
+--- Top-level entries ---
+total 100
+drwx------.  9 u0_a41 u0_a41  4096 Dec 14 00:54 .
+drwx------. 10 u0_a41 u0_a41  4096 Dec 14 00:54 ..
+drwx------.  7 u0_a41 u0_a41  4096 Dec 14 00:14 .git
+drwx------.  3 u0_a41 u0_a41  4096 Dec 13 23:23 .github
+-rw-------.  1 u0_a41 u0_a41    69 Dec 13 23:23 .gitignore
+-rw-------.  1 u0_a41 u0_a41   445 Dec 13 23:23 README.md
+-rw-------.  1 u0_a41 u0_a41   213 Dec 14 00:54 audit-tahap0.txt
+drwx------.  3 u0_a41 u0_a41  4096 Dec 13 23:56 dist
+-rw-------.  1 u0_a41 u0_a41   375 Dec 13 23:23 index.html
+drwx------. 20 u0_a41 u0_a41  4096 Dec 13 23:23 node_modules
+-rw-------.  1 u0_a41 u0_a41 26923 Dec 13 23:23 package-lock.json
+-rw-------.  1 u0_a41 u0_a41   295 Dec 13 23:23 package.json
+drwx------.  3 u0_a41 u0_a41  4096 Dec 13 23:23 public
+-rwx------.  1 u0_a41 u0_a41  4486 Dec 14 00:54 runner.sh
+drwx------.  2 u0_a41 u0_a41  4096 Dec 13 23:23 scripts
+drwx------.  8 u0_a41 u0_a41  4096 Dec 13 23:23 src
+-rw-------.  1 u0_a41 u0_a41   399 Dec 13 23:23 validate.html
+-rw-------.  1 u0_a41 u0_a41   279 Dec 13 23:23 vite.config.js
+
+--- Cek path penting ---
+[ADA]        index.html
+[ADA]        validate.html
+[ADA]        README.md
+[ADA]        package.json
+[TIDAK ADA]  evidence
+[ADA]        scripts
+[ADA]        src
+[TIDAK ADA]  src/core
+[ADA]        src/scene/createScene.js
+[ADA]        src/reconstruction
+[ADA]        public
+[ADA]        public/assets/references/ujicoba
+[ADA]        public/assets/backgrounds
+[ADA]        public/assets/characters
+[ADA]        .github/workflows
+
+--- Daftar file ter-track Git (maks 120 baris) ---
+.github/workflows/deploy.yml
+.gitignore
+README.md
+index.html
+package-lock.json
+package.json
+public/assets/backgrounds/.gitkeep
+public/assets/characters/.gitkeep
+public/assets/references/ujicoba/1.png
+public/assets/references/ujicoba/2.jpg
+public/assets/references/ujicoba/3.jpg
+scripts/.gitkeep
+src/animation/.gitkeep
+src/character/.gitkeep
+src/main.js
+src/reconstruction/.gitkeep
+src/scene/createScene.js
+src/styles/main.css
+src/validation/validate.js
+validate.html
+vite.config.js
+
+--- Daftar file di evidence / public/assets / src / scripts (jika ada) ---
+[DIR: public/assets]
+public/assets/backgrounds/.gitkeep
+public/assets/characters/.gitkeep
+public/assets/references/ujicoba/1.png
+public/assets/references/ujicoba/2.jpg
+public/assets/references/ujicoba/3.jpg
+[DIR: src]
+src/animation/.gitkeep
+src/character/.gitkeep
+src/main.js
+src/reconstruction/.gitkeep
+src/scene/createScene.js
+src/styles/main.css
+src/validation/validate.js
+[DIR: scripts]
+scripts/.gitkeep
+[DIR: .github/workflows]
+.github/workflows/deploy.yml

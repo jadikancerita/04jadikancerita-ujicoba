@@ -1,0 +1,144 @@
+== GIT ==
+fdf18ad assets: import visual reference images
+94ce458 feat: rebuild EBVR project foundation
+6a29924 EBVR draf 2: detail minimarket
+a7d5b9f Tambah halaman validasi AI Vision
+dab5ea4 EBVR draf 1 dari referensi R1
+c37816a Capture 9:16
+c6a22e3 Kunci runner capture ke ubuntu-24.04
+43728ae Tambah mode beku dan screenshot otomatis
+?? audit-tahap0.txt
+?? audit-tahap1.txt
+?? runner.sh
+== FILE ==
+.github/workflows/deploy.yml
+.gitignore
+README.md
+index.html
+package-lock.json
+package.json
+public/assets/backgrounds/.gitkeep
+public/assets/characters/.gitkeep
+public/assets/references/ujicoba/1.png
+public/assets/references/ujicoba/2.jpg
+public/assets/references/ujicoba/3.jpg
+scripts/.gitkeep
+src/animation/.gitkeep
+src/character/.gitkeep
+src/main.js
+src/reconstruction/.gitkeep
+src/scene/createScene.js
+src/styles/main.css
+src/validation/validate.js
+validate.html
+vite.config.js
+== .gitignore ==
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+== package.json ==
+{
+  "name": "04jadikancerita-ujicoba",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
+== index.html ==
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101018">
+  <title>EBVR Cinematic Prototype</title>
+</head>
+<body>
+  <main id="app">
+    <div id="scene-container"></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+== src/main.js ==
+import './styles/main.css';
+import { createScene } from './scene/createScene.js';
+
+const container = document.querySelector('#scene-container');
+
+if (!container) {
+  throw new Error('Scene container tidak ditemukan');
+}
+
+const { dispose } = createScene(container);
+
+window.addEventListener('beforeunload', dispose);
+
+console.log('EBVR foundation initialized');
+== src/scene/createScene.js ==
+import * as THREE from 'three';
+
+export function createScene(container) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#101018');
+
+  const camera = new THREE.OrthographicCamera(
+    -0.28125,
+    0.28125,
+    0.5,
+    -0.5,
+    0.1,
+    100
+  );
+
+  camera.position.set(0, 0, 10);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: false,
+    alpha: false
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  function resize() {
+    const width = container.clientWidth || 360;
+    const height = container.clientHeight || 640;
+
+    renderer.setSize(width, height, false);
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function dispose() {
+    window.removeEventListener('resize', resize);
+    renderer.dispose();
+    renderer.domElement.remove();
+  }
+
+  return { scene, camera, renderer, dispose };
+}
+== src/validation/validate.js ==
+const status = document.querySelector('#validation-status');
+
+if (status) {
+  status.textContent =
+    'Fondasi validasi tersedia. Pipeline EBVR belum dibuat.';
+}

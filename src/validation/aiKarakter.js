@@ -26,7 +26,7 @@ export async function mulai() {
     s.drawImage(kecil, i * LEBAR_B * 2, 0, LEBAR_B * 2, TINGGI_B * 2);
   });
   $('hasil').src = strip.toDataURL();
-  $('ref').src = import.meta.env.BASE_URL + 'assets/references/ujicoba/3.jpg';
+  $('ref').src = import.meta.env.BASE_URL + 'assets/characters/pixelart3.png';
 
   $('cek').onclick = async () => {
     $('lapor').textContent = 'Menganalisa...';
