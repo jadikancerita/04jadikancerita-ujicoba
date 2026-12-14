@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // Koordinat garis potong pada ukuran 460 x 816
 const MINIMARKET = [[199,447],[232,447],[232,347],[282,347],[281,318],[298,314],[330,345],[336,378],[352,362],[364,342],[430,340],[430,312],[460,312],[460,640],[325,640],[318,650],[283,652],[282,678],[222,678],[204,672],[199,640]];
 const JALAN = [[60,816],[150,780],[150,690],[210,640],[460,636],[460,816]];
+const KIRI = [[0,14],[55,12],[104,132],[129,188],[122,200],[126,262],[140,268],[158,320],[168,390],[196,383],[232,425],[232,447],[199,447],[199,640],[210,640],[150,690],[150,780],[60,816],[0,816]];
 
 export async function buatLapisan(scene) {
   const foto = new Image();
@@ -42,6 +43,7 @@ export async function buatLapisan(scene) {
       g.fillStyle = w; g.fillRect(0, 0, 460, 816);
     }),
     bangunan: lapisan(2, potong(MINIMARKET)),
-    jalan: lapisan(1, potong(JALAN))
+    jalan: lapisan(1, potong(JALAN)),
+    kiri: lapisan(3, potong(KIRI))
   };
 }

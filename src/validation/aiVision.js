@@ -25,7 +25,7 @@ export function mulai({ scene, camera, renderer }) {
       c.height = $('ref').naturalHeight;
       c.getContext('2d').drawImage($('ref'), 0, 0);
       const gambar = (url) => ({ inline_data: { mime_type: 'image/png', data: url.split(',')[1] } });
-      const perintah = 'Gambar 1 = referensi, gambar 2 = render. Nilai HANYA minimarket dan jalan. Periksa apakah garis potong memangkas objek atau membawa sisa langit. Untuk keduanya beri: nama, status PASS/FAIL/UNVERIFIED, selisih posisi, ukuran, bentuk, warna dalam persen lebar/tinggi gambar, dan saran perbaikan. Jangan menebak bagian yang tertutup. Jangan PASS jika hanya mirip blok warna. Jawab JSON.';
+      const perintah = 'Gambar 1 = referensi, gambar 2 = render. Nilai semua lapisan. Periksa apakah garis potong memangkas objek atau membawa sisa langit. Untuk keduanya beri: nama, status PASS/FAIL/UNVERIFIED, selisih posisi, ukuran, bentuk, warna dalam persen lebar/tinggi gambar, dan saran perbaikan. Jangan menebak bagian yang tertutup. Jangan PASS jika hanya mirip blok warna. Jawab JSON.';
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${$('model').value.trim()}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': $('key').value.trim() },
