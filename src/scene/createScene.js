@@ -1,33 +1,27 @@
 import * as THREE from 'three';
 
+const LEBAR = 270;
+const TINGGI = 480;
+
 export function createScene(container) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#101018');
 
-  const camera = new THREE.OrthographicCamera(
-    -0.28125,
-    0.28125,
-    0.5,
-    -0.5,
-    0.1,
-    100
-  );
-
+  const camera = new THREE.OrthographicCamera(-0.28125, 0.28125, 0.5, -0.5, 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  const renderer = new THREE.WebGLRenderer({
-    antialias: false,
-    alpha: false
-  });
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+  renderer.setPixelRatio(1);
+  renderer.setSize(LEBAR, TINGGI, false);
+  renderer.domElement.style.imageRendering = 'pixelated';
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.margin = '0 auto';
   container.appendChild(renderer.domElement);
 
   function resize() {
-    const width = container.clientWidth || 360;
-    const height = container.clientHeight || 640;
-
-    renderer.setSize(width, height, false);
+    const skala = Math.min(window.innerWidth / LEBAR, window.innerHeight / TINGGI);
+    renderer.domElement.style.width = `${LEBAR * skala}px`;
+    renderer.domElement.style.height = `${TINGGI * skala}px`;
     renderer.render(scene, camera);
   }
 
