@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { pasangKarakter } from '../character/bocah.js';
 import { buatLapisan } from '../reconstruction/lapisan.js';
 
-const LEBAR = 270;
-const TINGGI = 480;
+const LEBAR = 540;
+const TINGGI = 960;
 
 export function createScene(container) {
   const scene = new THREE.Scene();

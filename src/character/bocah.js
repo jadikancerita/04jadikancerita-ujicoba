@@ -1,74 +1,84 @@
 import * as THREE from 'three';
 
-export const LEBAR_B = 40;
-export const TINGGI_B = 64;
+export const LEBAR_B = 224;
+export const TINGGI_B = 368;
+let potongan = null;
 
-// fase 0..1 = satu siklus jalan, menghadap kanan
+export const siap = (async () => {
+  const img = new Image();
+  img.src = import.meta.env.BASE_URL + 'assets/references/ujicoba/3.jpg';
+  await img.decode();
+  const w = img.width, h = img.height;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h);
+  const a = d.data;
+
+  // buang latar putih mulai dari tepi, supaya baju putih tidak ikut hilang
+  const antre = [];
+  const cek = (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const p = (y * w + x) * 4;
+    if (a[p + 3] && Math.min(a[p], a[p + 1], a[p + 2]) >= 251) { a[p + 3] = 0; antre.push(x, y); }
+  };
+  for (let x = 0; x < w; x++) { cek(x, 0); cek(x, h - 1); }
+  for (let y = 0; y < h; y++) { cek(0, y); cek(w - 1, y); }
+  while (antre.length) {
+    const y = antre.pop(), x = antre.pop();
+    cek(x + 1, y); cek(x - 1, y); cek(x, y + 1); cek(x, y - 1);
+  }
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!a[(y * w + x) * 4 + 3]) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  g.putImageData(d, 0, 0);
+  potongan = { c, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+})();
+
 export function gambarBocah(g, fase = 0, gerak = false) {
-  const s = gerak ? Math.sin(fase * Math.PI * 2) : 0;
-  const c = gerak ? Math.cos(fase * Math.PI * 2) : 0;
-  const n = gerak ? Math.round(Math.abs(s)) : 0;
-  const k = (x, y, w, h, warna) => { g.fillStyle = warna; g.fillRect(Math.round(x), Math.round(y), w, h); };
-  const kotak = (x, y, w, h, warna) => { k(x - 1, y - 1, w + 2, h + 2, '#3a3834'); k(x, y, w, h, warna); };
   g.clearRect(0, 0, LEBAR_B, TINGGI_B);
-
-  // tangan belakang
-  kotak(14 + s * 3, 33 - n, 3, 11, '#b98560');
-  // kaki + sandal jepit
-  [[-s, Math.max(0, -c)], [s, Math.max(0, c)]].forEach(([ayun, angkat]) => {
-    const x = 18 + ayun * 5, y = 60 - angkat * 3;
-    kotak(x, y - 8, 3, 8, '#c8936b');
-    kotak(x - 1, y, 7, 2, '#3f5f9e');
-  });
-  // sarung
-  kotak(13, 43 - n, 14, 12, '#e9e7df');
-  k(19, 44 - n, 1, 11, '#c4c1b6');
-  // kaos oversize
-  kotak(11, 29 - n, 18, 15, '#f7f6f0');
-  k(12, 30 - n, 3, 13, '#d9d7ce');
-  // tangan depan
-  kotak(21 - s * 3, 33 - n, 4, 6, '#f7f6f0');
-  kotak(22 - s * 4, 39 - n, 3, 6, '#c8936b');
-  // kepala besar
-  kotak(10, 10 - n, 21, 18, '#d29e75');
-  k(10, 13 - n, 6, 9, '#2c2522');
-  k(14, 19 - n, 3, 4, '#c08a63');
-  k(25, 18 - n, 2, 3, '#201c1a');
-  k(27, 24 - n, 3, 1, '#8a4f3d');
-  // peci putih
-  kotak(11, 5 - n, 19, 7, '#fbfaf5');
-  k(11, 10 - n, 19, 1, '#cfccc0');
+  if (!potongan) return;
+  const p = potongan;
+  const s = Math.min((LEBAR_B - 16) / p.w, (TINGGI_B - 12) / p.h);
+  const ayun = gerak ? Math.sin(fase * Math.PI * 2) : 0;
+  g.save();
+  g.imageSmoothingQuality = 'high';
+  g.translate(LEBAR_B / 2, TINGGI_B - 2 - Math.abs(ayun) * 6);
+  g.rotate(ayun * 0.035);
+  g.drawImage(p.c, p.x, p.y, p.w, p.h, -p.w * s / 2, -p.h * s, p.w * s, p.h * s);
+  g.restore();
 }
 
 export function pasangKarakter(scene, camera, renderer) {
   const c = document.createElement('canvas');
   c.width = LEBAR_B; c.height = TINGGI_B;
   const g = c.getContext('2d');
-  gambarBocah(g);
   const t = new THREE.CanvasTexture(c);
-  t.magFilter = t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
   t.colorSpace = THREE.SRGBColorSpace;
+  const L = LEBAR_B / 4, T = TINGGI_B / 4;
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(LEBAR_B / 480, TINGGI_B / 480),
+    new THREE.PlaneGeometry(L / 480, T / 480),
     new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide })
   );
-  // x, garis kaki: piksel internal 270 x 480
-  const taruh = (x, kaki) => m.position.set((x - 135) / 480, (240 - kaki) / 480 + TINGGI_B / 960, 5);
-  taruh(160, 414);
+  const taruh = (x, kaki) => m.position.set((x - 135) / 480, (240 - kaki) / 480 + T / 960, 5);
+  taruh(160, 420);
   scene.add(m);
+  siap.then(() => { gambarBocah(g); t.needsUpdate = true; renderer.render(scene, camera); });
 
   function jalan() {
-    const KIRI = 120, KANAN = 225, CEPAT = 22, SIKLUS = 0.9;
+    const KIRI = 120, KANAN = 225, CEPAT = 18, SIKLUS = 0.9;
     renderer.setAnimationLoop((ms) => {
-      const d = ms / 1000;
-      const panjang = KANAN - KIRI;
+      const d = ms / 1000, panjang = KANAN - KIRI;
       const p = (d * CEPAT) % (panjang * 2);
       const maju = p < panjang;
-      const fase = Math.floor(((d / SIKLUS) % 1) * 8) / 8;
-      gambarBocah(g, fase, true);
+      gambarBocah(g, (d / SIKLUS) % 1, true);
       t.needsUpdate = true;
-      taruh(Math.round(maju ? KIRI + p : KANAN - (p - panjang)), 414);
+      taruh(maju ? KIRI + p : KANAN - (p - panjang), 420);
       m.scale.x = maju ? 1 : -1;
       renderer.render(scene, camera);
     });

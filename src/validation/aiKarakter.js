@@ -1,6 +1,7 @@
-import { gambarBocah, LEBAR_B, TINGGI_B } from '../character/bocah.js';
+import { siap, gambarBocah, LEBAR_B, TINGGI_B } from '../character/bocah.js';
 
-export function mulai() {
+export async function mulai() {
+  await siap;
   const p = document.createElement('div');
   p.style.cssText = 'position:fixed;inset:0;overflow:auto;background:#15151c;color:#eee;padding:12px;z-index:10;font:14px sans-serif';
   p.innerHTML = `
@@ -17,12 +18,12 @@ export function mulai() {
   const kecil = document.createElement('canvas');
   kecil.width = LEBAR_B; kecil.height = TINGGI_B;
   const strip = document.createElement('canvas');
-  strip.width = LEBAR_B * 4 * 8; strip.height = TINGGI_B * 8;
+  strip.width = LEBAR_B * 4 * 2; strip.height = TINGGI_B * 2;
   const s = strip.getContext('2d');
   s.imageSmoothingEnabled = false;
   [0, 0.25, 0.5, 0.75].forEach((fase, i) => {
     gambarBocah(kecil.getContext('2d'), fase, true);
-    s.drawImage(kecil, i * LEBAR_B * 8, 0, LEBAR_B * 8, TINGGI_B * 8);
+    s.drawImage(kecil, i * LEBAR_B * 2, 0, LEBAR_B * 2, TINGGI_B * 2);
   });
   $('hasil').src = strip.toDataURL();
   $('ref').src = import.meta.env.BASE_URL + 'assets/references/ujicoba/3.jpg';
