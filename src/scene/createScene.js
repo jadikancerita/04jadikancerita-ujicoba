@@ -32,6 +32,7 @@ export function createScene(container) {
 
   function dispose() {
     window.removeEventListener('resize', resize);
+    renderer.setAnimationLoop(null);
     renderer.dispose();
     renderer.domElement.remove();
   }
@@ -39,6 +40,7 @@ export function createScene(container) {
   const siap = buatLapisan(scene).then(() => renderer.render(scene, camera));
 
   const bocah = pasangKarakter(scene, camera, renderer);
+  bocah.jalan();
 
   return { scene, camera, renderer, dispose, siap };
 }
