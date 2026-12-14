@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { buatDetail } from '../reconstruction/detailLatar.js';
-import { buatLatar } from '../reconstruction/storeBackground.js';
+import { buatLapisan } from '../reconstruction/lapisan.js';
 
 const LEBAR = 270;
 const TINGGI = 480;
@@ -27,8 +26,6 @@ export function createScene(container) {
     renderer.render(scene, camera);
   }
 
-  buatLatar(scene);
-  buatDetail(scene);
   window.addEventListener('resize', resize);
   resize();
 
@@ -38,5 +35,7 @@ export function createScene(container) {
     renderer.domElement.remove();
   }
 
-  return { scene, camera, renderer, dispose };
+  const siap = buatLapisan(scene).then(() => renderer.render(scene, camera));
+
+  return { scene, camera, renderer, dispose, siap };
 }

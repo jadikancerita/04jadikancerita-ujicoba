@@ -15,5 +15,5 @@ console.log('EBVR foundation initialized');
 
 if (new URLSearchParams(location.search).has('validasi')) {
   const adegan = createScene(document.createElement('div'));
-  import('./validation/aiVision.js').then((m) => m.mulai(adegan));
+  import('./validation/aiVision.js').then(async (m) => { await adegan.siap; m.mulai(adegan); });
 }
