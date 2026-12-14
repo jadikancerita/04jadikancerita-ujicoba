@@ -12,3 +12,8 @@ const { dispose } = createScene(container);
 window.addEventListener('beforeunload', dispose);
 
 console.log('EBVR foundation initialized');
+
+if (new URLSearchParams(location.search).has('validasi')) {
+  const adegan = createScene(document.createElement('div'));
+  import('./validation/aiVision.js').then((m) => m.mulai(adegan));
+}
