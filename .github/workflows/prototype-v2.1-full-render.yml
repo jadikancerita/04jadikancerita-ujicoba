@@ -1,0 +1,64 @@
+name: Render Prototype v2.1 Full Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "public/prototype_v2.1.html"
+      - "public/assets/audio/prototype_v2.1-vo.wav"
+      - "scripts/render-prototype-v2.1.mjs"
+      - ".github/workflows/prototype-v2.1-full-render.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototype-v2-1-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-full-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install repository dependencies
+        run: npm ci
+
+      - name: Verify existing Vite build
+        run: npm run build
+
+      - name: Install Playwright for full-canvas capture
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Render all 24 panels with original VO
+        run: node scripts/render-prototype-v2.1.mjs
+
+      - name: Upload full render
+        uses: actions/upload-artifact@v4
+        with:
+          name: prototype-v2.1-full-render
+          path: |
+            dist-render/prototype_v2.1.mp4
+            dist-render/poster.png
+            dist-render/render-report.json
+          if-no-files-found: error
+          retention-days: 14
